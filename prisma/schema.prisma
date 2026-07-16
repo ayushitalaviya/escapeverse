@@ -1,0 +1,195 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Mirrors Supabase Auth's auth.users.id — no password/email fields live here.
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  avatarUrl String?
+  xp        Int      @default(0)
+  createdAt DateTime @default(now())
+
+  gameSessions   GameSession[]
+  achievements   UserAchievement[]
+  friendsInitiated Friendship[] @relation("FriendshipInitiator")
+  friendsReceived  Friendship[] @relation("FriendshipReceiver")
+  sentInvites      Invite[]     @relation("InviteSender")
+
+  @@map("users")
+}
+
+enum RoomMode {
+  SOLO
+  MULTIPLAYER
+  SPEED
+  DAILY
+  ENDLESS
+}
+
+enum RoomDifficulty {
+  EASY
+  MEDIUM
+  HARD
+  NIGHTMARE
+}
+
+// A generated room's static definition: story, areas, doors, ending conditions.
+// Puzzle solutions live on Puzzle, never serialized to the client.
+model Room {
+  id            String         @id @default(uuid())
+  mode          RoomMode
+  difficulty    RoomDifficulty
+  title         String
+  briefing      String
+  timeLimitSecs Int
+  definition    Json // areas[], doors[], npcs[], endings[] — see lib/game/types.ts RoomDefinition
+  isDailyRoom   Boolean        @default(false)
+  dailyDate     DateTime? // set only when isDailyRoom, one room per calendar day
+  createdAt     DateTime       @default(now())
+
+  puzzles      Puzzle[]
+  gameSessions GameSession[]
+
+  @@index([isDailyRoom, dailyDate])
+  @@map("rooms")
+}
+
+enum PuzzleType {
+  PASSWORD
+  IMAGE
+  SOUND
+  MORSE_CODE
+  CAESAR_CIPHER
+  QR_CODE
+  MATH
+  LOGIC
+  MEMORY
+  PATTERN
+  AI_CONVERSATION
+}
+
+// Solution is authoritative and server-only. AI_CONVERSATION puzzles have no
+// fixed solution string — they're judged live by lib/ai/judge-conversation.ts.
+model Puzzle {
+  id         String     @id @default(uuid())
+  roomId     String
+  type       PuzzleType
+  areaId     String // which RoomDefinition area this puzzle sits in
+  unlocksDoorId String?
+  prompt     String
+  solution   Json? // shape depends on type; null for AI_CONVERSATION
+  hints      Json // string[], ordered cheapest-to-most-revealing
+  createdAt  DateTime   @default(now())
+
+  room    Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  attempts PuzzleAttempt[]
+
+  @@map("puzzles")
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  ESCAPED
+  FAILED
+  ABANDONED
+}
+
+// One playthrough of a Room by a user (or a guest — userId nullable for
+// guest/solo testing before auth is wired up).
+model GameSession {
+  id             String        @id @default(uuid())
+  roomId         String
+  userId         String?
+  status         SessionStatus @default(IN_PROGRESS)
+  state          Json // GameState — discoveredClues, unlockedDoors, npcMemory, currentAreaId
+  hintsUsed      Int           @default(0)
+  score          Int?
+  startedAt      DateTime      @default(now())
+  finishedAt     DateTime?
+
+  room     Room            @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user     User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  attempts PuzzleAttempt[]
+
+  @@index([userId])
+  @@map("game_sessions")
+}
+
+model PuzzleAttempt {
+  id        String   @id @default(uuid())
+  sessionId String
+  puzzleId  String
+  input     Json
+  correct   Boolean
+  createdAt DateTime @default(now())
+
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  puzzle  Puzzle      @relation(fields: [puzzleId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("puzzle_attempts")
+}
+
+model Achievement {
+  id          String @id @default(uuid())
+  key         String @unique // e.g. "first_escape", "genius", "under_5_min"
+  title       String
+  description String
+  icon        String // emoji, matches spec (🏆 🧠 ⚡ 🔥 👑)
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  userId        String
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, achievementId])
+  @@map("user_achievements")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  BLOCKED
+}
+
+model Friendship {
+  id          String           @id @default(uuid())
+  initiatorId String
+  receiverId  String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+
+  initiator User @relation("FriendshipInitiator", fields: [initiatorId], references: [id], onDelete: Cascade)
+  receiver  User @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([initiatorId, receiverId])
+  @@map("friendships")
+}
+
+// Multiplayer room-code invites (Phase 3).
+model Invite {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  senderId  String
+  roomId    String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  sender User @relation("InviteSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("invites")
+}
