@@ -7,6 +7,7 @@ import { PuzzlePanel } from "@/components/game/puzzle-panel";
 import { NpcDialogue } from "@/components/game/npc-dialogue";
 import { AreaNav } from "@/components/game/area-nav";
 import { EndingScreen } from "@/components/game/ending-screen";
+import { HowToPlay } from "@/components/game/how-to-play";
 import { useRoomStore } from "@/store/useRoomStore";
 
 export default function RoomPage({ params }: { params: Promise<{ id: string }> }) {
@@ -85,6 +86,8 @@ export default function RoomPage({ params }: { params: Promise<{ id: string }> }
         <Badge variant="secondary">{state.solvedPuzzleIds.length} solved</Badge>
         <Badge variant="secondary">{Object.values(state.hintsUsedByPuzzle).reduce((a, b) => a + b, 0)} hints used</Badge>
       </div>
+
+      {!ended && <HowToPlay />}
 
       {ended ? (
         <EndingScreen ending={ending} score={score} escaped={state.status === "escaped"} />
