@@ -51,8 +51,11 @@ export function ObstacleTrack({
               >
                 {cleared ? slot.clearedEmoji : slot.obstacleEmoji}
                 {revealed && (
-                  <span className="absolute -right-2 -top-2 text-[11px]" title="Answer was revealed">
-                    👁
+                  <span
+                    className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white"
+                    title="Answer was revealed, not solved by you"
+                  >
+                    ✗
                   </span>
                 )}
               </motion.span>

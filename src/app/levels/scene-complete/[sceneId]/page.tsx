@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRightIcon } from "@/components/ui/arrow-icon";
 import { FloatingEmojis } from "@/components/game/floating-emojis";
 import { SceneSilhouette } from "@/components/game/scene-silhouette";
 import { SceneBackdrop } from "@/components/game/scene-backdrop";
@@ -52,13 +53,13 @@ export default function SceneCompletePage({ params }: { params: Promise<{ sceneI
         <CardContent className="space-y-4">
           {crossesTier ? (
             <p className="text-sm text-foreground/80">
-              That's the whole <strong>{tier.name}</strong> tier cleared. Ready for something tougher?
+              That&apos;s the whole <strong>{tier.name}</strong> tier cleared. Ready for something tougher?
             </p>
           ) : nextScene ? (
             <p className="text-sm text-foreground/80">On to the next scene: {nextScene.name}.</p>
           ) : (
             <p className="text-sm text-foreground/80">
-              Every tier, every scene, all 35 tasks — done. That's every level available right now.
+              Every tier, every scene, all 35 tasks — done. That&apos;s every level available right now.
             </p>
           )}
 
@@ -67,8 +68,11 @@ export default function SceneCompletePage({ params }: { params: Promise<{ sceneI
               Replay {scene.name}
             </Button>
             {nextScene ? (
-              <Button onClick={() => router.push(`/levels/${nextScene.levelIds[0]}`)}>
-                {crossesTier ? `Continue to ${nextScene.name} (${getTierForScene(nextScene.id)?.name}) →` : `Continue to ${nextScene.name} →`}
+              <Button onClick={() => router.push(`/levels/${nextScene.levelIds[0]}`)} className="gap-1.5">
+                {crossesTier
+                  ? `Continue to ${nextScene.name} (${getTierForScene(nextScene.id)?.name})`
+                  : `Continue to ${nextScene.name}`}
+                <ArrowRightIcon />
               </Button>
             ) : (
               <Button

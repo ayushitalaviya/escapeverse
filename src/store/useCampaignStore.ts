@@ -2,6 +2,11 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { SCENES } from "@/lib/game/campaign-levels";
 
+// One shared hint budget for the entire 35-task campaign — not per level —
+// so hints can't be used as a substitute for actually solving levels. Once
+// it's spent, no level in the game can offer a hint again.
+export const TOTAL_GAME_HINTS = 8;
+
 type CampaignState = {
   solvedLevelIds: number[];
   /** Tasks completed by revealing the answer after exhausting all hints —
@@ -13,8 +18,11 @@ type CampaignState = {
    * (solving or revealing) one opens the next scene in line, keeping the
    * window at two. */
   unlockedLevelIds: number[];
+  /** Hints left in the shared campaign-wide budget. */
+  hintsRemaining: number;
   markSolved: (id: number, nextIds: number[]) => void;
   markRevealed: (id: number, nextIds: number[]) => void;
+  spendHint: () => void;
   reset: () => void;
 };
 
@@ -28,6 +36,7 @@ export const useCampaignStore = create<CampaignState>()(
       solvedLevelIds: [],
       revealedLevelIds: [],
       unlockedLevelIds: initialUnlocked(),
+      hintsRemaining: TOTAL_GAME_HINTS,
       markSolved: (id, nextIds) =>
         set((s) => ({
           solvedLevelIds: s.solvedLevelIds.includes(id) ? s.solvedLevelIds : [...s.solvedLevelIds, id],
@@ -38,8 +47,15 @@ export const useCampaignStore = create<CampaignState>()(
           revealedLevelIds: s.revealedLevelIds.includes(id) ? s.revealedLevelIds : [...s.revealedLevelIds, id],
           unlockedLevelIds: [...new Set([...s.unlockedLevelIds, ...nextIds])],
         })),
-      reset: () => set({ solvedLevelIds: [], revealedLevelIds: [], unlockedLevelIds: initialUnlocked() }),
+      spendHint: () => set((s) => ({ hintsRemaining: Math.max(0, s.hintsRemaining - 1) })),
+      reset: () =>
+        set({
+          solvedLevelIds: [],
+          revealedLevelIds: [],
+          unlockedLevelIds: initialUnlocked(),
+          hintsRemaining: TOTAL_GAME_HINTS,
+        }),
     }),
-    { name: "escapeverse-campaign-v4" },
+    { name: "escapeverse-campaign-v5" },
   ),
 );

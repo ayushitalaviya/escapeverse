@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 // Themed "container" that visually breaks open — lid flies off, a dust/energy
-// puff bursts — and the puzzle card scales up out of it. Replays every time
-// replayKey changes (i.e. on every new level).
+// puff bursts — and the puzzle card scales up out of it. Callers should
+// render this with `key={levelId}` (or similar) so a fresh instance mounts —
+// and thus replays — for every new level, rather than resetting via effect.
 const CONTAINERS: Record<number, { box: string; lid: string; edge: string; puff: string }> = {
   1: { box: "#2b1b3d", lid: "#3d2a52", edge: "#150d20", puff: "#a78bfa" }, // Haunted Mansion: old coffin-crate
   2: { box: "#6b4423", lid: "#8a5a2e", edge: "#402910", puff: "#fde68a" }, // Pirate Ship: treasure chest
@@ -16,23 +17,14 @@ const CONTAINERS: Record<number, { box: string; lid: string; edge: string; puff:
   7: { box: "#3d1f57", lid: "#5b2f7a", edge: "#24123b", puff: "#e9d5ff" }, // Time Travel: temporal capsule
 };
 
-export function CrateReveal({
-  sceneId,
-  replayKey,
-  children,
-}: {
-  sceneId: number;
-  replayKey: string | number;
-  children: React.ReactNode;
-}) {
+export function CrateReveal({ sceneId, children }: { sceneId: number; children: React.ReactNode }) {
   const colors = CONTAINERS[sceneId] ?? CONTAINERS[1];
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
-    setOpened(false);
     const t = setTimeout(() => setOpened(true), 650);
     return () => clearTimeout(t);
-  }, [replayKey]);
+  }, []);
 
   return (
     <div className="relative">

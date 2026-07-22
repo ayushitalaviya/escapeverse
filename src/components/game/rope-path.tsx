@@ -53,8 +53,11 @@ export function RopePath({ nodes, compact = false }: { nodes: RopeNode[]; compac
     const cx1 = p0.x + gapX / 2;
     const cx2 = p1.x - gapX / 2;
     const d = `M ${p0.x} ${p0.y} C ${cx1} ${p0.y}, ${cx2} ${p1.y}, ${p1.x} ${p1.y}`;
-    // A segment reads as "open" once the room it leads into is reachable.
-    const open = nodes[i + 1].state !== "locked";
+    // A segment reads as "open" — part of the golden trail you've already
+    // walked or are standing on — only once BOTH ends are reached, so the
+    // gold path is continuous from the very first room up to wherever you
+    // currently are, with no gaps or lone lit segments.
+    const open = nodes[i].state !== "locked" && nodes[i + 1].state !== "locked";
     return { d, open, key: `${nodes[i].id}-${nodes[i + 1].id}` };
   });
 
@@ -90,12 +93,17 @@ export function RopePath({ nodes, compact = false }: { nodes: RopeNode[]; compac
         style={{ width, height, transform: `scale(${scale})` }}
       >
         <svg width={width} height={height} className="absolute inset-0" aria-hidden>
+          <defs>
+            <filter id="rope-gold-glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="0" stdDeviation="3.5" floodColor="#fbbf24" floodOpacity="0.65" />
+            </filter>
+          </defs>
           {segments.map((seg) => (
-            <g key={seg.key} opacity={seg.open ? 1 : 0.35}>
-              <path d={seg.d} stroke={seg.open ? "#8b5e34" : "#57534e"} strokeWidth={compact ? 7 : 9} strokeLinecap="round" fill="none" />
+            <g key={seg.key} opacity={seg.open ? 1 : 0.35} filter={seg.open ? "url(#rope-gold-glow)" : undefined}>
+              <path d={seg.d} stroke={seg.open ? "#b8790f" : "#57534e"} strokeWidth={compact ? 7 : 9} strokeLinecap="round" fill="none" />
               <path
                 d={seg.d}
-                stroke={seg.open ? "#d8b788" : "#78716c"}
+                stroke={seg.open ? "#ffd77a" : "#78716c"}
                 strokeWidth={compact ? 2.5 : 3.5}
                 strokeDasharray="9 9"
                 strokeLinecap="round"

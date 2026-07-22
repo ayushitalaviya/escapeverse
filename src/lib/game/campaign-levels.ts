@@ -20,6 +20,10 @@ export type QuestionDefinition = {
   /** Accepted-as-"close" synonyms/variants — not correct, but close enough
    * to encourage rather than flatly reject (e.g. "SPIRIT" for a GHOST answer). */
   closeAnswers?: string[];
+  /** Shown after the task is solved or the answer revealed — the full
+   * reasoning behind the answer. Falls back to the hints (which already
+   * walk through the logic step by step) when not explicitly written. */
+  explanation?: string;
 };
 
 // A fixed position within a scene — the obstacle track, routing, and unlock
@@ -126,6 +130,7 @@ const SEED_QUESTIONS: QuestionDefinition[] = [
       "3rd means 2 spirits were already haunting the mansion before this one arrived.",
       "2 (before) + 1 (this ghost) + 2 (after) = 5.",
     ],
+    explanation: "Being the 3rd spirit means 2 others already haunted the mansion before it. Add those 2, the ghost itself, and the 2 that arrived afterward: 2 + 1 + 2 = 5 spirits in total.",
   },
   {
     id: 2,
@@ -136,6 +141,7 @@ const SEED_QUESTIONS: QuestionDefinition[] = [
       "The chandelier's candles are arranged in 4 rows. Row 1 has 3 candles, and each row after has 2 more than the row before it.\nHow many candles in total?",
     answer: "24",
     hints: ["List each row: 3, 5, 7, 9.", "Add all four rows together.", "3 + 5 + 7 + 9 = 24."],
+    explanation: "Each row has 2 more candles than the last, starting from 3: that gives rows of 3, 5, 7, and 9. Adding them up: 3 + 5 + 7 + 9 = 24 candles.",
   },
   {
     id: 3,
@@ -151,6 +157,7 @@ const SEED_QUESTIONS: QuestionDefinition[] = [
       "It has no body, but it lingers in these halls.",
       "A GHOST is playing it.",
     ],
+    explanation: "Nothing physical is touching the keys, so the mover has to be something without a body that still lingers in the mansion — a GHOST.",
   },
   {
     id: 4,
@@ -166,6 +173,7 @@ const SEED_QUESTIONS: QuestionDefinition[] = [
       "The order is: knight, queen, jester, ghost.",
       "The ghost is in the 4th position.",
     ],
+    explanation: "Chaining the clues left-to-right: knight is left of queen, queen is left of jester, and ghost is right of jester — giving the order knight, queen, jester, ghost. The ghost lands in the 4th position.",
   },
   {
     id: 5,
@@ -570,6 +578,14 @@ const SEED_QUESTIONS: QuestionDefinition[] = [
 ];
 
 export const QUESTION_BANK: QuestionDefinition[] = [...SEED_QUESTIONS, ...GENERATED_QUESTIONS];
+
+/** The reasoning behind a question's answer, shown after it's solved or
+ * revealed. Uses the hand-written explanation when present, otherwise falls
+ * back to the hint trail — which already walks through the logic step by
+ * step, ending on the exact calculation or reasoning that gives the answer. */
+export function getExplanation(question: QuestionDefinition): string {
+  return question.explanation ?? question.hints.join(" ");
+}
 
 /** Picks one random question matching a slot's scene + difficulty. Falls
  * back across the whole scene, then the whole bank, if a pool is ever empty
