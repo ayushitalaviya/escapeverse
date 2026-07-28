@@ -411,6 +411,10 @@ function TaskCard({
                     className="space-y-3"
                   >
                     <p className="rounded-lg bg-emerald-500/10 px-4 py-3 text-center font-medium text-emerald-400">{remark}</p>
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+                      <p className="text-xs uppercase tracking-wide text-amber-400/80">Answer</p>
+                      <p className="text-lg font-semibold text-amber-300">{question.answer}</p>
+                    </div>
                     <ExplanationBlock question={question} />
                     <Button onClick={handleContinue} className="w-full gap-1.5">
                       Continue <ArrowRightIcon />
@@ -419,20 +423,21 @@ function TaskCard({
                 ) : alreadySolved ? (
                   <motion.div key="already" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
                     <Badge className="bg-emerald-600">Solved</Badge>
-                    <ExplanationBlock question={question} />
-                    <Button onClick={handleContinue} className="gap-1.5">
-                      Continue <ArrowRightIcon />
-                    </Button>
-                  </motion.div>
-                ) : alreadyRevealed ? (
-                  <motion.div key="already-revealed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
-                    <Badge variant="secondary">Answer revealed</Badge>
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+                      <p className="text-xs uppercase tracking-wide text-amber-400/80">Answer</p>
+                      <p className="text-lg font-semibold text-amber-300">{question.answer}</p>
+                    </div>
                     <ExplanationBlock question={question} />
                     <Button onClick={handleContinue} className="gap-1.5">
                       Continue <ArrowRightIcon />
                     </Button>
                   </motion.div>
                 ) : answerRevealed ? (
+                  // Checked before `alreadyRevealed`: markRevealed() now fires the
+                  // instant the reveal happens (not deferred to Continue), which
+                  // flips the `alreadyRevealed` prop true on the very next render —
+                  // this local state means "revealed just now, in this session," and
+                  // must win so the actual answer still gets shown before Continue.
                   <motion.div key="reveal" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-3">
                     {outOfChances && <p className="text-sm font-medium text-red-400">❌ Out of chances — here&apos;s the answer:</p>}
                     <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
@@ -441,6 +446,18 @@ function TaskCard({
                     </div>
                     <ExplanationBlock question={question} />
                     <Button onClick={handleContinue} className="w-full gap-1.5">
+                      Continue <ArrowRightIcon />
+                    </Button>
+                  </motion.div>
+                ) : alreadyRevealed ? (
+                  <motion.div key="already-revealed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
+                    <Badge variant="secondary">Answer revealed</Badge>
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3">
+                      <p className="text-xs uppercase tracking-wide text-amber-400/80">Answer</p>
+                      <p className="text-lg font-semibold text-amber-300">{question.answer}</p>
+                    </div>
+                    <ExplanationBlock question={question} />
+                    <Button onClick={handleContinue} className="gap-1.5">
                       Continue <ArrowRightIcon />
                     </Button>
                   </motion.div>
