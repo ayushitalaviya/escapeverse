@@ -128,3 +128,333 @@
     @apply font-sans;
   }
 }
+
+/* Homepage cinematic landing (src/components/marketing/escape-verse-landing.tsx) */
+@keyframes ev-breathe {
+  0%, 100% { opacity: .55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes ev-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(14px, -22px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes ev-sweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  100% { transform: translateX(220%) skewX(-18deg); }
+}
+@keyframes ev-scan {
+  0% { transform: translateY(-10%); }
+  100% { transform: translateY(410%); }
+}
+@keyframes ev-charge {
+  0% { transform: translate3d(0, 0, 0) scale(.4); opacity: 0; }
+  18% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { transform: translate3d(var(--ev-cx, 0), var(--ev-cy, 0), 0) scale(.15); opacity: 0; }
+}
+@keyframes ev-crystal {
+  0%, 100% { transform: translateY(-8px) rotate(45deg); }
+  50% { transform: translateY(8px) rotate(45deg); }
+}
+@keyframes ev-flame {
+  0%, 100% { transform: scale(1, 1) translateX(0); opacity: .9; }
+  35% { transform: scale(.86, 1.12) translateX(-1px); opacity: 1; }
+  70% { transform: scale(1.08, .94) translateX(1px); opacity: .8; }
+}
+@keyframes ev-pulseRing {
+  0% { transform: scale(.6); opacity: .8; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes ev-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Campaign hub (src/components/game/campaign-hub.tsx) */
+@keyframes hb-breathe {
+  0%, 100% { opacity: .5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.07); }
+}
+@keyframes hb-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(10px, -16px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes hb-sway {
+  0%, 100% { transform: rotate(-1.6deg); }
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes hb-flame {
+  0%, 100% { transform: scale(1, 1); opacity: .9; }
+  40% { transform: scale(.84, 1.16); opacity: 1; }
+  75% { transform: scale(1.1, .92); opacity: .75; }
+}
+@keyframes hb-bolt {
+  0%, 92%, 100% { opacity: 0; }
+  93% { opacity: .9; }
+  94% { opacity: .1; }
+  96% { opacity: .8; }
+  97% { opacity: 0; }
+}
+@keyframes hb-wave {
+  0% { transform: translateX(-6%); }
+  50% { transform: translateX(6%); }
+  100% { transform: translateX(-6%); }
+}
+@keyframes hb-spin {
+  0% { transform: rotate(0); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes hb-spinRev {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes hb-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: .9; }
+  100% { transform: translateY(-120px); opacity: 0; }
+}
+@keyframes hb-snow {
+  0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+  25% { opacity: .8; }
+  100% { transform: translate3d(18px, 140px, 0); opacity: 0; }
+}
+@keyframes hb-scan {
+  0% { transform: translateY(-20%); }
+  100% { transform: translateY(420%); }
+}
+@keyframes hb-aurora {
+  0%, 100% { opacity: .35; transform: translateX(-4%) skewX(-8deg); }
+  50% { opacity: .75; transform: translateX(4%) skewX(6deg); }
+}
+
+/* EscapeVerse Gameplay (src/app/levels/[id]/page.tsx + gameplay-scenery.tsx) */
+@keyframes gp-flick {
+  0%, 100% { opacity: .85; transform: scale(1,1); }
+  38% { opacity: 1; transform: scale(.88,1.14); }
+  72% { opacity: .7; transform: scale(1.1,.92); }
+}
+@keyframes gp-sway {
+  0%, 100% { transform: rotate(-1.8deg); }
+  50% { transform: rotate(1.8deg); }
+}
+@keyframes gp-swayS {
+  0%, 100% { transform: rotate(-0.7deg); }
+  50% { transform: rotate(0.7deg); }
+}
+@keyframes gp-drift {
+  0% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(18px,-14px,0); }
+  100% { transform: translate3d(0,0,0); }
+}
+@keyframes gp-breathe {
+  0%, 100% { opacity: .45; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes gp-bolt {
+  0%, 93%, 100% { opacity: 0; }
+  94% { opacity: .85; }
+  95% { opacity: .1; }
+  97% { opacity: .7; }
+  98% { opacity: 0; }
+}
+@keyframes gp-wave {
+  0% { transform: translateX(-4%); }
+  50% { transform: translateX(4%); }
+  100% { transform: translateX(-4%); }
+}
+@keyframes gp-spin { 0% { transform: rotate(0); } 100% { transform: rotate(360deg); } }
+@keyframes gp-spinRev { 0% { transform: rotate(360deg); } 100% { transform: rotate(0); } }
+@keyframes gp-scan {
+  0% { transform: translateY(-30%); }
+  100% { transform: translateY(430%); }
+}
+@keyframes gp-marq {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes gp-glitch {
+  0%, 92%, 100% { transform: translateX(0); opacity: .9; }
+  93% { transform: translateX(-4px); opacity: .6; }
+  95% { transform: translateX(3px); opacity: 1; }
+  97% { transform: translateX(-2px); }
+}
+@keyframes gp-tick {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: .25; }
+}
+@keyframes gp-shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-9px); }
+  30% { transform: translateX(8px); }
+  45% { transform: translateX(-6px); }
+  60% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+  90% { transform: translateX(1px); }
+}
+.gp-shake {
+  animation: gp-shake .38s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+/* EscapeVerse Gameplay (src/app/levels/[id]/page.tsx) — the design ships no
+ * responsive breakpoints at all (fixed absolute-positioned sidebars/card
+ * sized for a 1440px preview), so below this width the whole foreground
+ * layer switches from an absolutely-positioned overlay to a normal
+ * scrollable stacked column. Every property also set inline needs
+ * `!important` here since inline style specificity otherwise wins. */
+@media (max-width: 900px) {
+  .gp-foreground {
+    position: absolute !important;
+    inset: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px;
+    padding: 66px 14px 74px;
+  }
+  .gp-topbar {
+    position: static !important;
+    order: 0;
+    height: auto !important;
+    flex-wrap: wrap;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    border-radius: 12px;
+  }
+  .gp-chips {
+    order: 3;
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: auto !important;
+  }
+  .gp-artifact {
+    order: 1;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0 !important;
+    max-height: none !important;
+  }
+  .gp-sidebar {
+    order: 2;
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    width: 100% !important;
+  }
+  .gp-sidebar-right {
+    order: 2;
+  }
+  .gp-bottombar {
+    position: static !important;
+    order: 4;
+    height: auto !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 14px 16px !important;
+    border-radius: 12px;
+  }
+  .gp-bottombar > div:first-child {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+  }
+}
+
+/* Themed scrollbar — applies everywhere by default (WebKit + Firefox), so
+   any scrollable overflow (a long question/answer inside the puzzle card,
+   the mobile stacked task-page layout, an overflowing footer column, a
+   plain page-body scroll, etc.) gets the same dark-track / accent-glow
+   thumb instead of the browser's bare default. Reads `--acc` where a scene
+   theme has set it (task page, scene-complete) and falls back to a
+   generic cyan elsewhere (landing page, hub). Elements that intentionally
+   hide their scrollbar (rope-path.tsx, .ev-type-row on mobile) use a more
+   specific class selector, which still wins over this. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--acc, #7dd3fc) rgba(255, 255, 255, 0.06);
+}
+*::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+*::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--acc, #7dd3fc);
+  background-clip: padding-box;
+  border: 2px solid rgba(7, 7, 10, 0.7);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--acc, #93e2ff);
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Task page (src/app/levels/[id]/page.tsx) — themed world-chip tooltips.
+   Native `title` tooltips can't be styled (OS-rendered), so this replaces
+   them with a small themed popover shown on hover/focus, matching the
+   card language used everywhere else (dark glass panel, accent border/glow). */
+.gp-chip-tip {
+  /* Below the chip, not above — this row sits right at the top of the
+     viewport (the task page's top bar), so a tooltip that opens upward has
+     nowhere to go and gets clipped against the viewport edge instead of
+     being visible. The row always has the puzzle card underneath with
+     plenty of room, so opening downward is the position that's actually
+     always available here — not a general "flip based on space" solver,
+     just the correct fixed direction for this specific layout. */
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translate(-50%, -4px);
+  padding: 6px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+  background: rgba(10, 10, 16, 0.95);
+  border: 1px solid var(--acc, #7dd3fc);
+  color: #ecebf0;
+  font-family: var(--font-plex-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 14px var(--acc, #7dd3fc);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 20;
+}
+.gp-chip-tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: var(--acc, #7dd3fc);
+}
+.gp-chip-wrap:hover .gp-chip-tip,
+.gp-chip-wrap:focus-within .gp-chip-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}

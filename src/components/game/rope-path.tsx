@@ -66,10 +66,16 @@ export function RopePath({ nodes, compact = false }: { nodes: RopeNode[]; compac
   const [activeHint, setActiveHint] = useState<number | null>(null);
   const [shake, setShake] = useState<{ id: number; nonce: number } | null>(null);
 
+  // Never shrink past this — below it, node circles and labels become too
+  // small to read or tap accurately. Once the container is narrower than
+  // that, stop shrinking further and let the horizontal scroll (below)
+  // take over instead, rather than scaling into illegibility.
+  const MIN_SCALE = 0.55;
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    const update = () => setScale(Math.min(1, el.clientWidth / width));
+    const update = () => setScale(Math.max(MIN_SCALE, Math.min(1, el.clientWidth / width)));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
@@ -89,7 +95,14 @@ export function RopePath({ nodes, compact = false }: { nodes: RopeNode[]; compac
       style={{ height: height * scale + 16 }}
     >
       <div
-        className="relative mx-auto origin-top"
+        // origin-top-left (not origin-top/center): once MIN_SCALE stops
+        // shrinking content to fully fit, this box can be wider than its
+        // scroll container. A center transform-origin would shrink it
+        // toward the middle, shifting node 0 away from the scrollable
+        // area's left edge and hiding most nodes off-screen by default.
+        // Anchoring to the top-left keeps node 0 at the true left edge, so
+        // scrolling right reveals the rest of the nodes in natural order.
+        className="relative mx-auto origin-top-left"
         style={{ width, height, transform: `scale(${scale})` }}
       >
         <svg width={width} height={height} className="absolute inset-0" aria-hidden>

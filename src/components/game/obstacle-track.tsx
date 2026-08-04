@@ -20,7 +20,7 @@ export function ObstacleTrack({
   currentLevelId: number;
 }) {
   return (
-    <div className="flex justify-center gap-3">
+    <div className="flex justify-center gap-1.5 sm:gap-3">
       {slots.map((slot) => {
         const solved = solvedLevelIds.includes(slot.id);
         const revealed = !solved && revealedLevelIds.includes(slot.id);
@@ -30,14 +30,14 @@ export function ObstacleTrack({
           <div
             key={slot.id}
             title={revealed ? `${slot.difficulty} (revealed)` : slot.difficulty}
-            className={`flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border text-2xl transition-all duration-300 ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border text-base opacity-100 transition-all duration-300 sm:h-14 sm:w-14 sm:text-2xl ${
               solved
                 ? "border-emerald-500/60 bg-emerald-500/10"
                 : revealed
                   ? "border-amber-500/50 bg-amber-500/10"
                   : isCurrent
                     ? "border-cyan-400 bg-cyan-400/10 shadow-[0_0_14px_rgba(34,211,238,0.45)]"
-                    : "border-white/10 bg-white/5 opacity-40 grayscale"
+                    : "border-white/25 bg-black/40 grayscale"
             }`}
           >
             <AnimatePresence mode="wait" initial={false}>

@@ -696,3 +696,28 @@ export function getNextTier(tierId: number): TierDefinition | undefined {
   const index = TIERS.findIndex((t) => t.id === tierId);
   return index === -1 ? undefined : TIERS[index + 1];
 }
+
+export type SceneStatus = "solved" | "current" | "locked";
+
+/** Per-scene status derived from the campaign store's solved/revealed/
+ * unlocked level ids — shared by every screen that needs to show scene
+ * progression, so the "solved means every task in the scene is finished"
+ * / "locked means its first task isn't unlocked yet" rules only live in one
+ * place. A task finished by giving up and revealing the answer counts the
+ * same as a real solve here — the rest of the game already treats reveal as
+ * terminal (it unlocks the next scene, ends the attempt, lets you Continue),
+ * so a scene finished that way must still register as "solved" or the hub's
+ * leap animation never fires even though the player has moved on. */
+export function getSceneStatuses(
+  solvedLevelIds: number[],
+  unlockedLevelIds: number[],
+  revealedLevelIds: number[] = [],
+): Array<{ scene: SceneDefinition; status: SceneStatus; solvedCount: number }> {
+  return SCENES.map((scene) => {
+    const solvedCount = scene.levelIds.filter((id) => solvedLevelIds.includes(id) || revealedLevelIds.includes(id)).length;
+    const solved = solvedCount === scene.levelIds.length;
+    const reachable = unlockedLevelIds.includes(scene.levelIds[0]);
+    const status: SceneStatus = solved ? "solved" : reachable ? "current" : "locked";
+    return { scene, status, solvedCount };
+  });
+}
