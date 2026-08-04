@@ -319,20 +319,25 @@ export function EscapeVerseLanding() {
       ctx.fillText(("0" + label).slice(-2) + " / 35 unlocked", 16, h - 12);
     }
 
+    // Queried once, not every frame — re-scanning the whole document 60x/sec
+    // for [data-depth] elements was pure wasted DOM traversal on every tick.
+    const depthEls = rootRef.current
+      ? Array.from(rootRef.current.querySelectorAll<HTMLElement>("[data-depth]")).map((el) => ({
+          el,
+          d: parseFloat(el.getAttribute("data-depth") || "0") || 0,
+        }))
+      : [];
+
     let raf = 0;
     function tick() {
       const m = mouse;
       m.x += (m.tx - m.x) * 0.055;
       m.y += (m.ty - m.y) * 0.055;
-      const root = rootRef.current;
       const doc = document.documentElement;
       const gp = Math.min(1, Math.max(0, window.scrollY / Math.max(1, doc.scrollHeight - window.innerHeight)));
 
-      if (root) {
-        root.querySelectorAll<HTMLElement>("[data-depth]").forEach((el) => {
-          const d = parseFloat(el.getAttribute("data-depth") || "0") || 0;
-          el.style.transform = "translate3d(" + (-m.x * 46 * d).toFixed(2) + "px," + (-m.y * 34 * d).toFixed(2) + "px,0)";
-        });
+      for (const { el, d } of depthEls) {
+        el.style.transform = "translate3d(" + (-m.x * 46 * d).toFixed(2) + "px," + (-m.y * 34 * d).toFixed(2) + "px,0)";
       }
 
       const hp = prog(heroSecRef.current, 1);
@@ -575,7 +580,14 @@ export function EscapeVerseLanding() {
         }
       `}</style>
 
-      <canvas ref={fieldRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none" }} />
+      {/* Fixed, not absolute — this ambient particle field is meant to be a
+          constant viewport-sized backdrop. Absolute+inset:0 inside the page's
+          outer wrapper (which spans every section) stretched its drawing
+          buffer to the full scroll height instead of just the viewport,
+          making every frame composite a canvas dozens of times larger than
+          intended — the actual cause of both the scroll jank and the
+          glitchy/corrupted look on real GPU-accelerated browsers. */}
+      <canvas ref={fieldRef} style={{ position: "fixed", inset: 0, width: "100%", height: "100%", zIndex: 0, pointerEvents: "none" }} />
       <div
         style={{
           position: "absolute",
