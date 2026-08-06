@@ -379,38 +379,44 @@
   }
 }
 
-/* Themed scrollbar — applies everywhere by default (WebKit + Firefox), so
-   any scrollable overflow (a long question/answer inside the puzzle card,
-   the mobile stacked task-page layout, an overflowing footer column, a
-   plain page-body scroll, etc.) gets the same dark-track / accent-glow
-   thumb instead of the browser's bare default. Reads `--acc` where a scene
-   theme has set it (task page, scene-complete) and falls back to a
-   generic cyan elsewhere (landing page, hub). Elements that intentionally
-   hide their scrollbar (rope-path.tsx, .ev-type-row on mobile) use a more
-   specific class selector, which still wins over this. */
+/* Native scrollbars hidden everywhere, on every browser. WebKit lets us
+   suppress just the arrow buttons via ::-webkit-scrollbar-button, but
+   Firefox has no CSS hook for that at all — its native scrollbar always
+   keeps its arrow buttons no matter how scrollbar-color/scrollbar-width are
+   set. Hiding the native bar entirely (rather than trying to reskin it) is
+   the only way to guarantee zero arrows cross-browser. Scrolling itself is
+   unaffected — wheel/trackpad/touch/keyboard all still work. Where a visible
+   scroll affordance is actually needed (the puzzle card), a custom thumb is
+   drawn in React via useScrollThumb (src/lib/hooks/use-scroll-thumb.ts) and
+   styled below by .cs-thumb. */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--acc, #7dd3fc) rgba(255, 255, 255, 0.06);
+  scrollbar-width: none;
 }
 *::-webkit-scrollbar {
-  width: 11px;
-  height: 11px;
+  display: none;
+  width: 0;
+  height: 0;
 }
-*::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.03);
-}
-*::-webkit-scrollbar-thumb {
-  background: var(--acc, #7dd3fc);
-  background-clip: padding-box;
-  border: 2px solid rgba(7, 7, 10, 0.7);
+
+/* Custom scrollbar thumb — rendered by useScrollThumb over a
+   position:relative container whose actual overflow:auto element has its
+   native scrollbar hidden by the rule above. Slim (4-5px), no track, no
+   buttons, just an accent-colored draggable bar. */
+.cs-thumb {
+  position: absolute;
+  right: 3px;
+  width: 4px;
   border-radius: 999px;
+  background: var(--acc, #7dd3fc);
+  opacity: 0.6;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 0.15s ease, width 0.15s ease;
 }
-*::-webkit-scrollbar-thumb:hover {
-  background: var(--acc, #93e2ff);
-  background-clip: padding-box;
-}
-*::-webkit-scrollbar-corner {
-  background: transparent;
+.cs-thumb:hover,
+.cs-thumb:active {
+  opacity: 0.9;
+  width: 5px;
 }
 
 /* Task page (src/app/levels/[id]/page.tsx) — themed world-chip tooltips.

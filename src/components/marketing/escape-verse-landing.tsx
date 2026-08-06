@@ -1252,21 +1252,7 @@ export function EscapeVerseLanding() {
       {/* Footer */}
       <footer style={{ position: "relative", zIndex: 9, padding: "16vh 6vw 8vh", background: "linear-gradient(180deg, rgba(9,9,9,0), #060608 30%)", overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, backgroundImage: "linear-gradient(rgba(120,160,255,.055) 1px, rgba(0,0,0,0) 1px),linear-gradient(90deg, rgba(120,160,255,.055) 1px, rgba(0,0,0,0) 1px)", backgroundSize: "44px 44px", maskImage: "radial-gradient(90% 80% at 50% 30%, #000, transparent)" }} />
-        {/* Purely ambient "blueprint" texture behind the footer content —
-            it used to also carry a "FLOORPLAN · SUB-LEVEL 07" text label,
-            but that label is absolutely positioned independent of the flex
-            row below it, and at some viewport widths the "secret note" card
-            (also right-aligned, in that same row) lands in the exact same
-            spot — the two text strings rendered stacked on top of each
-            other, unreadable. Dropping the label removes the only thing
-            that could collide with real content; the box/line decoration
-            alone is harmless background texture. */}
-        <div data-depth="0.22" style={{ position: "absolute", right: "8vw", top: "10vh", width: 340, height: 260, border: "1px solid rgba(150,190,255,.14)", transform: "rotate(-3deg)", background: "linear-gradient(150deg, rgba(80,120,200,.07), rgba(0,0,0,0))", pointerEvents: "none" }}>
-          <div style={{ position: "absolute", left: "12%", top: "18%", width: "46%", height: "40%", border: "1px solid rgba(150,190,255,.18)" }} />
-          <div style={{ position: "absolute", right: "14%", bottom: "16%", width: "30%", height: "34%", border: "1px solid rgba(150,190,255,.18)" }} />
-        </div>
-
-        <div style={{ position: "relative", display: "flex", gap: "clamp(30px,5vw,90px)", flexWrap: "wrap", alignItems: "flex-start" }}>
+        <div style={{ position: "relative", display: "flex", gap: "clamp(30px,5vw,90px)", flexWrap: "wrap", alignItems: "flex-start", justifyContent: "space-between" }}>
           <div style={{ flex: "1 1 320px", maxWidth: 420 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
               <div style={{ width: 10, height: 10, transform: "rotate(45deg)", background: "oklch(0.8 0.15 195)", boxShadow: "0 0 16px oklch(0.8 0.15 195)" }} />
@@ -1283,23 +1269,35 @@ export function EscapeVerseLanding() {
             </div>
           </div>
 
-          <div
-            onClick={() => setSecret((s) => !s)}
-            className="ev-secret-card"
-            style={{
-              flex: "0 1 260px",
-              position: "relative",
-              padding: 22,
-              transform: "rotate(1.4deg)",
-              background: "linear-gradient(150deg, rgba(255,250,235,.075), rgba(255,250,235,.02))",
-              border: "1px solid rgba(255,245,220,.14)",
-              cursor: "pointer",
-              transition: "transform .5s cubic-bezier(.2,.8,.2,1), border-color .5s ease",
-            }}
-          >
-            <div style={{ fontFamily: "var(--font-plex-mono), monospace", fontSize: 10, letterSpacing: ".24em", textTransform: "uppercase", color: "rgba(255,240,205,.45)" }}>Note found in the corridor</div>
-            <div style={{ marginTop: 12, fontSize: 15, fontWeight: 200, lineHeight: 1.6, color: "rgba(255,248,230,.8)" }}>{secret ? SECRET_FOUND : SECRET_LOCKED}</div>
-            <div style={{ marginTop: 14, fontFamily: "var(--font-plex-mono), monospace", fontSize: "9.5px", letterSpacing: ".2em", textTransform: "uppercase", color: "oklch(0.85 0.13 85 / 0.7)" }}>{secret ? "Secret 01 — recovered" : "Tap to piece it together"}</div>
+          {/* Right column — the note card with its "blueprint" backdrop
+              anchored to it directly (not floated independently against the
+              footer at a fixed right/top offset), so the two always sit
+              together as one right-aligned group instead of drifting apart
+              or overlapping at different viewport widths. */}
+          <div style={{ position: "relative", flex: "0 1 260px" }}>
+            <div data-depth="0.22" style={{ position: "absolute", right: -26, top: -26, width: 220, height: 200, border: "1px solid rgba(150,190,255,.14)", transform: "rotate(-3deg)", background: "linear-gradient(150deg, rgba(80,120,200,.07), rgba(0,0,0,0))", pointerEvents: "none", zIndex: 0 }}>
+              <div style={{ position: "absolute", left: "12%", top: "18%", width: "46%", height: "40%", border: "1px solid rgba(150,190,255,.18)" }} />
+              <div style={{ position: "absolute", right: "14%", bottom: "16%", width: "30%", height: "34%", border: "1px solid rgba(150,190,255,.18)" }} />
+            </div>
+
+            <div
+              onClick={() => setSecret((s) => !s)}
+              className="ev-secret-card"
+              style={{
+                position: "relative",
+                zIndex: 1,
+                padding: 22,
+                transform: "rotate(1.4deg)",
+                background: "linear-gradient(150deg, rgba(255,250,235,.075), rgba(255,250,235,.02))",
+                border: "1px solid rgba(255,245,220,.14)",
+                cursor: "pointer",
+                transition: "transform .5s cubic-bezier(.2,.8,.2,1), border-color .5s ease",
+              }}
+            >
+              <div style={{ fontFamily: "var(--font-plex-mono), monospace", fontSize: 10, letterSpacing: ".24em", textTransform: "uppercase", color: "rgba(255,240,205,.45)" }}>Note found in the corridor</div>
+              <div style={{ marginTop: 12, fontSize: 15, fontWeight: 200, lineHeight: 1.6, color: "rgba(255,248,230,.8)" }}>{secret ? SECRET_FOUND : SECRET_LOCKED}</div>
+              <div style={{ marginTop: 14, fontFamily: "var(--font-plex-mono), monospace", fontSize: "9.5px", letterSpacing: ".2em", textTransform: "uppercase", color: "oklch(0.85 0.13 85 / 0.7)" }}>{secret ? "Secret 01 — recovered" : "Tap to piece it together"}</div>
+            </div>
           </div>
         </div>
 

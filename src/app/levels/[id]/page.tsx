@@ -22,6 +22,7 @@ import { getSceneVisual } from "@/lib/game/scene-visuals";
 import { GameplayBackground, GameplayFx } from "@/components/game/gameplay-scenery";
 import { sora, plexMono } from "@/lib/fonts";
 import { playCorrectSound, playIncorrectSound, setAudioMuted, useSceneAmbience } from "@/lib/audio/audio-manager";
+import { useScrollThumb } from "@/lib/hooks/use-scroll-thumb";
 
 // 3 stars = 6 total chances, spent only on wrong answers (1 chance each).
 // Hitting 0 auto-reveals the answer and moves on. Hints are NOT paid for
@@ -205,6 +206,7 @@ function TaskCard({
 }) {
   const router = useRouter();
   useSceneAmbience(scene.slug);
+  const { scrollRef: artifactScrollRef, thumb, onThumbPointerDown, onThumbPointerMove, onThumbPointerUp } = useScrollThumb<HTMLDivElement>();
 
   useEffect(() => {
     setAudioMuted(muted);
@@ -567,7 +569,10 @@ function TaskCard({
           display: "flex", flexDirection: "column",
         }}
       >
-        <div style={{ position: "relative", padding: "44px 46px 40px", borderRadius: visual.art.rad, background: visual.art.bg, border: `1px solid ${visual.art.bd}`, boxShadow: "0 50px 120px rgba(0,0,0,.6), 0 0 70px rgba(200,180,140,.16), 0 0 0 1px rgba(255,255,255,.14) inset", color: visual.art.fg, overflowY: "auto", minHeight: 0, flex: "1 1 auto" }}>
+        <div
+          ref={artifactScrollRef}
+          style={{ position: "relative", padding: "44px 46px 40px", borderRadius: visual.art.rad, background: visual.art.bg, border: `1px solid ${visual.art.bd}`, boxShadow: "0 50px 120px rgba(0,0,0,.6), 0 0 70px rgba(200,180,140,.16), 0 0 0 1px rgba(255,255,255,.14) inset", color: visual.art.fg, overflowY: "auto", minHeight: 0, flex: "1 1 auto" }}
+        >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, marginBottom: 22, flexWrap: "wrap" }}>
             <div style={{ fontFamily: "var(--font-plex-mono), monospace", fontSize: 10, letterSpacing: ".3em", textTransform: "uppercase", opacity: 0.62 }}>{visual.art.kind}</div>
             <div style={{ fontFamily: "var(--font-plex-mono), monospace", fontSize: 10, letterSpacing: ".26em", opacity: 0.5 }}>TASK {String(taskNumber).padStart(2, "0")} / {String(totalTasks).padStart(2, "0")}</div>
@@ -633,6 +638,15 @@ function TaskCard({
             </>
           )}
         </div>
+        {thumb.visible && (
+          <div
+            className="cs-thumb"
+            onPointerDown={onThumbPointerDown}
+            onPointerMove={onThumbPointerMove}
+            onPointerUp={onThumbPointerUp}
+            style={{ top: thumb.top, height: thumb.height }}
+          />
+        )}
       </div>
 
       {/* Bottom bar */}
